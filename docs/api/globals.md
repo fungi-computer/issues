@@ -11,17 +11,70 @@
 ### IssueStatus
 
 ```ts
-type IssueStatus =
-  | "needs-triage"
-  | "needs-info"
-  | "ready-for-agent"
-  | "ready-for-human"
-  | "in-progress"
-  | "resolved"
-  | "wontfix";
+type IssueStatus = typeof issueStatusSchema.Type;
 ```
 
-Canonical triage state stored in ticket frontmatter.
+Canonical triage state of an issue.
+
+---
+
+### IssueDiagnostic
+
+```ts
+type IssueDiagnostic = typeof issueDiagnosticSchema.Type;
+```
+
+A typed violation found in the complete issue tree.
+
+---
+
+### IssueSummary
+
+```ts
+type IssueSummary = typeof issueSummarySchema.Type;
+```
+
+Ticket identity and state used to evaluate dependency readiness.
+
+---
+
+### IssueIndexRecord
+
+```ts
+type IssueIndexRecord = typeof issueIndexRecordSchema.Type;
+```
+
+Validated issue metadata retained in the Team index.
+
+---
+
+### IssueTrackerReport
+
+```ts
+type IssueTrackerReport = typeof issueTrackerReportSchema.Type;
+```
+
+Complete-tree validation result with metadata and diagnostics.
+
+---
+
+### IssueIndexSnapshot
+
+```ts
+type IssueIndexSnapshot = typeof issueIndexSnapshotSchema.Type;
+```
+
+Successful metadata projection at one immutable Git commit.
+
+---
+
+### IssueIndexState
+
+```ts
+type IssueIndexState = typeof issueIndexStateSchema.Type;
+```
+
+Current accepted validation state and the last successful index.
 
 ---
 
@@ -115,184 +168,326 @@ readonly blocked_by: readonly string[];
 
 Stable ticket IDs that must be resolved or wontfix to settle blockers.
 
----
+## Variables
 
-### IssueDiagnostic
-
-```ts
-type IssueDiagnostic = object;
-```
-
-A path, content or dependency rule violation in the supplied issue tree.
-
-#### Properties
-
-##### path
+### issueStatusSchema
 
 ```ts
-readonly path: string;
-```
-
-Input file key identifying the ticket that needs correction.
-
-##### code
-
-```ts
-readonly code:
-  | "invalid-ticket-path"
-  | "invalid-frontmatter"
-  | "id-path-mismatch"
-  | "duplicate-id"
-  | "title-mismatch"
-  | "missing-section"
-  | "unknown-blocker"
-  | "self-blocker"
-  | "blocker-cycle";
-```
-
-Machine-readable rule violated by the ticket or its dependency graph.
-
-##### detail
-
-```ts
-readonly detail: string;
-```
-
-Human-readable explanation of the failed rule.
-
----
-
-### IssueSummary
-
-```ts
-type IssueSummary = object;
-```
-
-Ticket identity and dependency state used to assemble the ready frontier.
-
-#### Properties
-
-##### id
-
-```ts
-readonly id: string;
-```
-
-Stable ticket identifier from its parsed frontmatter.
-
-##### path
-
-```ts
-readonly path: string;
-```
-
-Ticket path relative to the supplied issue tree.
-
-##### status
-
-```ts
-readonly status: IssueStatus;
-```
-
-Current triage state, without a synthetic blocked state.
-
-##### blocked
-
-```ts
-readonly blocked: boolean;
-```
-
-Whether a declared blocker is absent or outside resolved and wontfix.
-
----
-
-### IssueIndexRecord
-
-```ts
-type IssueIndexRecord = Readonly<
-  Pick<
-    IssueFrontmatter,
-    | "id"
-    | "title"
-    | "status"
-    | "priority"
-    | "assignee"
-    | "areas"
-    | "blocked_by"
-    | "reachable"
-  > &
-    object
+const issueStatusSchema: Literals<
+  readonly [
+    "needs-triage",
+    "needs-info",
+    "ready-for-agent",
+    "ready-for-human",
+    "in-progress",
+    "resolved",
+    "wontfix",
+  ]
 >;
 ```
 
-The validated frontmatter fields Grove reads from the Team issue index.
+Canonical issue states, shared by validation and serialized projections.
 
 ---
 
-### IssueTrackerReport
+### issueDiagnosticSchema
 
 ```ts
-type IssueTrackerReport = object;
+const issueDiagnosticSchema: Struct<{
+  path: String;
+  code: Literals<
+    readonly [
+      "invalid-ticket-path",
+      "invalid-frontmatter",
+      "id-path-mismatch",
+      "duplicate-id",
+      "title-mismatch",
+      "missing-section",
+      "unknown-blocker",
+      "self-blocker",
+      "blocker-cycle",
+    ]
+  >;
+  detail: String;
+}>;
 ```
 
-Validation result and index projections for one complete issue tree.
+A path, content or dependency violation in the complete input tree.
 
-#### Properties
+---
 
-##### schemaVersion
+### issueSummarySchema
 
 ```ts
-readonly schemaVersion: 1;
+const issueSummarySchema: Struct<{
+  id: String;
+  path: String;
+  status: Literals<
+    readonly [
+      "needs-triage",
+      "needs-info",
+      "ready-for-agent",
+      "ready-for-human",
+      "in-progress",
+      "resolved",
+      "wontfix",
+    ]
+  >;
+  blocked: Boolean;
+}>;
 ```
 
-Version of this report representation, currently 1.
+Ticket identity and dependency state used by the ready frontier.
 
-##### status
+---
+
+### issueIndexRecordSchema
 
 ```ts
-readonly status: "pass" | "fail";
+const issueIndexRecordSchema: Struct<{
+  id: String;
+  title: String;
+  status: Literals<
+    readonly [
+      "needs-triage",
+      "needs-info",
+      "ready-for-agent",
+      "ready-for-human",
+      "in-progress",
+      "resolved",
+      "wontfix",
+    ]
+  >;
+  priority: Literals<readonly ["p0", "p1", "p2", "p3"]>;
+  assignee: NullOr<String>;
+  areas: $Array<String>;
+  blocked_by: $Array<String>;
+  reachable: optionalKey<Boolean>;
+  path: String;
+  blocked: Boolean;
+}>;
 ```
 
-Pass only when the complete tree has no diagnostics.
+Validated metadata, without raw issue text or Git objects.
 
-##### issues
+---
+
+### issueTrackerReportSchema
 
 ```ts
-readonly issues: readonly IssueSummary[];
+const issueTrackerReportSchema: Struct<{
+  schemaVersion: Literal<1>;
+  status: Literals<readonly ["pass", "fail"]>;
+  issues: $Array<
+    Struct<{
+      id: String;
+      path: String;
+      status: Literals<
+        readonly [
+          "needs-triage",
+          "needs-info",
+          "ready-for-agent",
+          "ready-for-human",
+          "in-progress",
+          "resolved",
+          "wontfix",
+        ]
+      >;
+      blocked: Boolean;
+    }>
+  >;
+  records: $Array<
+    Struct<{
+      id: String;
+      title: String;
+      status: Literals<
+        readonly [
+          "needs-triage",
+          "needs-info",
+          "ready-for-agent",
+          "ready-for-human",
+          "in-progress",
+          "resolved",
+          "wontfix",
+        ]
+      >;
+      priority: Literals<readonly ["p0", "p1", "p2", "p3"]>;
+      assignee: NullOr<String>;
+      areas: $Array<String>;
+      blocked_by: $Array<String>;
+      reachable: optionalKey<Boolean>;
+      path: String;
+      blocked: Boolean;
+    }>
+  >;
+  frontier: $Array<String>;
+  diagnostics: $Array<
+    Struct<{
+      path: String;
+      code: Literals<
+        readonly [
+          "invalid-ticket-path",
+          "invalid-frontmatter",
+          "id-path-mismatch",
+          "duplicate-id",
+          "title-mismatch",
+          "missing-section",
+          "unknown-blocker",
+          "self-blocker",
+          "blocker-cycle",
+        ]
+      >;
+      detail: String;
+    }>
+  >;
+}>;
 ```
 
-Parsed graph summaries, retained even when validation fails.
+The validator's serialized result for one complete tree.
 
-##### records
+---
+
+### issueIndexSnapshotSchema
 
 ```ts
-readonly records: readonly IssueIndexRecord[];
+const issueIndexSnapshotSchema: Struct<{
+  repository: String;
+  commit: String;
+  report: Struct<{
+    schemaVersion: Literal<1>;
+    status: Literals<readonly ["pass", "fail"]>;
+    issues: $Array<
+      Struct<{
+        id: String;
+        path: String;
+        status: Literals<
+          readonly [
+            "needs-triage",
+            "needs-info",
+            "ready-for-agent",
+            "ready-for-human",
+            "in-progress",
+            "resolved",
+            "wontfix",
+          ]
+        >;
+        blocked: Boolean;
+      }>
+    >;
+    records: $Array<
+      Struct<{
+        id: String;
+        title: String;
+        status: Literals<
+          readonly [
+            "needs-triage",
+            "needs-info",
+            "ready-for-agent",
+            "ready-for-human",
+            "in-progress",
+            "resolved",
+            "wontfix",
+          ]
+        >;
+        priority: Literals<readonly ["p0", "p1", "p2", "p3"]>;
+        assignee: NullOr<String>;
+        areas: $Array<String>;
+        blocked_by: $Array<String>;
+        reachable: optionalKey<Boolean>;
+        path: String;
+        blocked: Boolean;
+      }>
+    >;
+    frontier: $Array<String>;
+    diagnostics: $Array<
+      Struct<{
+        path: String;
+        code: Literals<
+          readonly [
+            "invalid-ticket-path",
+            "invalid-frontmatter",
+            "id-path-mismatch",
+            "duplicate-id",
+            "title-mismatch",
+            "missing-section",
+            "unknown-blocker",
+            "self-blocker",
+            "blocker-cycle",
+          ]
+        >;
+        detail: String;
+      }>
+    >;
+  }>;
+  indexedAt: Number;
+}>;
 ```
 
-Validated index records; empty if any diagnostic exists.
+A successful issue-tree projection at an immutable commit.
 
-##### frontier
+---
+
+### issueIndexStateSchema
 
 ```ts
-readonly frontier: readonly string[];
+const issueIndexStateSchema: Struct<{
+  snapshot: NullOr<Struct<{
+     repository: String;
+     commit: String;
+     report: Struct<{
+        schemaVersion: Literal<1>;
+        status: Literals<readonly ["pass", "fail"]>;
+        issues: $Array<Struct<{
+           id: String;
+           path: String;
+           status: Literals<...>;
+           blocked: Boolean;
+        }>>;
+        records: $Array<Struct<{
+           id: String;
+           title: String;
+           status: Literals<...>;
+           priority: Literals<...>;
+           assignee: NullOr<...>;
+           areas: $Array<...>;
+           blocked_by: $Array<...>;
+           reachable: optionalKey<...>;
+           path: String;
+           blocked: Boolean;
+        }>>;
+        frontier: $Array<String>;
+        diagnostics: $Array<Struct<{
+           path: String;
+           code: Literals<...>;
+           detail: String;
+        }>>;
+     }>;
+     indexedAt: Number;
+  }>>;
+  validation: NullOr<Struct<{
+     repository: String;
+     commit: String;
+     state: Literals<readonly ["queued", "running", "failed", "succeeded", "superseded"]>;
+     attempts: Number;
+     failure: NullOr<Literals<readonly ["publisher-unavailable", "lease-expired"]>>;
+     diagnostics: $Array<Struct<{
+        path: String;
+        code: Literals<readonly ["invalid-ticket-path", "invalid-frontmatter", "id-path-mismatch", "duplicate-id", "title-mismatch", "missing-section", "unknown-blocker", "self-blocker", "blocker-cycle"]>;
+        detail: String;
+     }>>;
+  }>>;
+}>;
 ```
 
-Unassigned ready ticket IDs with all declared blockers settled.
-
-##### diagnostics
-
-```ts
-readonly diagnostics: readonly IssueDiagnostic[];
-```
-
-Rule violations sorted by input path and diagnostic code.
+Latest accepted work and its diagnostics are distinct from the last successful
+snapshot.
 
 ## Functions
 
 ### inspectIssueTree()
 
 ```ts
-function inspectIssueTree(files): IssueTrackerReport;
+function inspectIssueTree(files): object;
 ```
 
 Validate one pushed `issues/` tree as a schema and dependency graph.
@@ -305,4 +500,11 @@ Validate one pushed `issues/` tree as a schema and dependency graph.
 
 #### Returns
 
-[`IssueTrackerReport`](#issuetrackerreport)
+| Name            | Type                 | Description                                                      |
+| --------------- | -------------------- | ---------------------------------------------------------------- |
+| `schemaVersion` | `1`                  | Version of the serialized report representation.                 |
+| `status`        | `"fail"` \| `"pass"` | Pass only when the complete tree has no diagnostics.             |
+| `issues`        | readonly `object`[]  | Parsed graph summaries, retained even when validation fails.     |
+| `records`       | readonly `object`[]  | Validated index records; empty when any diagnostic exists.       |
+| `frontier`      | readonly `string`[]  | Unassigned ready ticket IDs whose declared blockers are settled. |
+| `diagnostics`   | readonly `object`[]  | Rule violations sorted by input path and diagnostic code.        |

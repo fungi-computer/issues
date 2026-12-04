@@ -1,9 +1,20 @@
 export { inspectIssueTree } from "./validator.js";
+export type { IssueFrontmatter } from "./validator.js";
+export {
+  issueStatusSchema,
+  issueDiagnosticSchema,
+  issueSummarySchema,
+  issueIndexRecordSchema,
+  issueTrackerReportSchema,
+  issueIndexSnapshotSchema,
+} from "./report.js";
 export type {
-  IssueDiagnostic,
-  IssueFrontmatter,
-  IssueIndexRecord,
   IssueStatus,
+  IssueDiagnostic,
   IssueSummary,
+  IssueIndexRecord,
   IssueTrackerReport,
-} from "./validator.js";
+  IssueIndexSnapshot,
+} from "./report.js";
+
+export { issueIndexStateSchema, type IssueIndexState } from "./report.js";

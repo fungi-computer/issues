@@ -1,5 +1,16 @@
 # @fungi.computer/issues
 
+## 0.3.0
+
+### Minor Changes
+
+- Changes since 0.2.0:
+
+  - fix(tracker): align worker validation ports and failure reporting
+  - fix(tracker): defer validation until the team has claimed work
+  - feat(tracker): fence stale tracker validation results
+  - feat(tracker): validate complete tracker trees at accepted commits
+
 ## 0.2.0
 
 ### Minor Changes

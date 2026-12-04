@@ -6,6 +6,8 @@
     "package/dist/index.js",
     "package/dist/issue-schema.d.ts",
     "package/dist/issue-schema.js",
+    "package/dist/report.d.ts",
+    "package/dist/report.js",
     "package/dist/validator.d.ts",
     "package/dist/validator.js",
     "package/package.json"
