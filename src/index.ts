@@ -1,4 +1,4 @@
-export { inspectIssueTree } from "./validator.js";
+export { inspectIssueTree, isTerminalIssueStatus } from "./validator.js";
 export type { IssueFrontmatter } from "./validator.js";
 export {
   issueStatusSchema,

@@ -1,7 +1,8 @@
 # Issues (`@fungi.computer/issues`)
 
 Issues checks a folder of Markdown tickets in your repository and tells you
-which ones are unblocked.
+which ones are unblocked. `isTerminalIssueStatus(status)` shares the validator’s
+resolved/wontfix rule with consumers that display the same issue graph.
 
 ```mermaid
 flowchart LR

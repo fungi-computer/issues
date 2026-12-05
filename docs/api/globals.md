@@ -484,6 +484,26 @@ snapshot.
 
 ## Functions
 
+### isTerminalIssueStatus()
+
+```ts
+function isTerminalIssueStatus(status): boolean;
+```
+
+Whether an issue is settled and no longer blocks dependent work.
+
+#### Parameters
+
+| Parameter | Type                                                                                                                                  |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `status`  | \| `"in-progress"` \| `"needs-triage"` \| `"needs-info"` \| `"ready-for-agent"` \| `"ready-for-human"` \| `"resolved"` \| `"wontfix"` |
+
+#### Returns
+
+`boolean`
+
+---
+
 ### inspectIssueTree()
 
 ```ts

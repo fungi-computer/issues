@@ -1,5 +1,13 @@
 # @fungi.computer/issues
 
+## 0.4.0
+
+### Minor Changes
+
+- Changes since 0.3.0:
+
+  - feat(bonsai): finish settings and share issue rendering rules
+
 ## 0.3.0
 
 ### Minor Changes

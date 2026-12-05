@@ -18,6 +18,12 @@ import issueFrontmatterSchema from "./issue-schema.js";
 const ISSUE_PATH =
   /^(?<effort>[a-z0-9]+(?:-[a-z0-9]+)*)\/(?<number>[0-9]{2}[a-z]?)-[a-z0-9]+(?:-[a-z0-9]+)*\.md$/u;
 const TERMINAL_STATUSES = new Set<IssueStatus>(["resolved", "wontfix"]);
+
+/** Whether an issue is settled and no longer blocks dependent work. */
+export function isTerminalIssueStatus(status: IssueStatus): boolean {
+  return TERMINAL_STATUSES.has(status);
+}
+
 const FRONTIER_STATUSES = new Set<IssueStatus>([
   "ready-for-agent",
   "ready-for-human",
@@ -122,7 +128,7 @@ function requiredSections(frontmatter: IssueFrontmatter): readonly string[] {
   if (frontmatter.type === "bug") sections.splice(1, 0, "Reproduction");
   if (frontmatter.type === "research" || frontmatter.type === "decision")
     sections.splice(1, 0, "Answer");
-  if (TERMINAL_STATUSES.has(frontmatter.status)) sections.push("Resolution");
+  if (isTerminalIssueStatus(frontmatter.status)) sections.push("Resolution");
   return sections;
 }
 
@@ -309,7 +315,7 @@ function issueSummaries(
         const blockingRecord = records.get(blocker);
         return (
           blockingRecord === undefined ||
-          !TERMINAL_STATUSES.has(blockingRecord.frontmatter.status)
+          !isTerminalIssueStatus(blockingRecord.frontmatter.status)
         );
       }),
     }));
