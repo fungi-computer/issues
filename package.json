@@ -1,6 +1,6 @@
 {
   "name": "@fungi.computer/issues",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "author": "Levi <levi@technomancy.dev>",
   "private": false,
   "description": "Pure validation and metadata projection for a complete issue tree",
@@ -27,8 +27,7 @@
     "clean": "node --input-type=module --eval \"import { rm } from 'node:fs/promises'; await rm('dist', { recursive: true, force: true });\"",
     "build": "pnpm run clean && tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "smoke": "node test/stranger/runtime.mjs",
-    "prepack": "node scripts/prepare-package.mjs"
+    "smoke": "node test/stranger/runtime.mjs"
   },
   "dependencies": {
     "@cfworker/json-schema": "4.1.1",

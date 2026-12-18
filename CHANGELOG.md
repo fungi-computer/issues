@@ -1,5 +1,13 @@
 # @fungi.computer/issues
 
+## 0.4.1
+
+### Patch Changes
+
+- Changes since 0.4.0:
+
+  - fix(oyster): share package staging and preserve setup failures
+
 ## 0.4.0
 
 ### Minor Changes
