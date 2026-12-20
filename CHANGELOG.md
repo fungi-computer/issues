@@ -1,5 +1,13 @@
 # @fungi.computer/issues
 
+## 0.4.2
+
+### Patch Changes
+
+- Changes since 0.4.1:
+
+  - fix(tooling): pack each package once for every stranger proof
+
 ## 0.4.1
 
 ### Patch Changes
