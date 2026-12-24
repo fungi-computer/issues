@@ -216,7 +216,7 @@ describe("Markdown and graph boundaries", () => {
     expect(report.status).toBe("pass");
     expect(report.records).toHaveLength(count);
     expect(report.frontier).toEqual(["chain-5999-01"]);
-  }, 30_000);
+  });
 });
 
 describe("assignee requirements across triage states", () => {
