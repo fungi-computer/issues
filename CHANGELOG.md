@@ -1,5 +1,13 @@
 # @fungi.computer/issues
 
+## 0.4.3
+
+### Patch Changes
+
+- Changes since 0.4.2:
+
+  - fix(issues): drop a release process note from the README
+
 ## 0.4.2
 
 ### Patch Changes
